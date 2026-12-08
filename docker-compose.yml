@@ -4,7 +4,7 @@ services:
     container_name: g3m-tools-check
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${APP_PORT:-8085}:80"
     environment:
       - G3M_QUEUE_CDK=${G3M_QUEUE_CDK:-}
       - DB_HOST=db
@@ -15,6 +15,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - app-net
+      - ai-network
 
   # MariaDB (100% kompatibel MySQL, sangat ringan ~50-80MB RAM untuk 1 tabel)
   db:
@@ -40,6 +43,15 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    networks:
+      - app-net
 
 volumes:
   mysql_data:
+
+networks:
+  app-net:
+    driver: bridge
+  ai-network:
+    external: true
+    name: ai-network
