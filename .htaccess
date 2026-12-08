@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Blokir akses publik langsung ke database SQLite, schema, dan file konfigurasi
+RewriteRule ^data(/|$) - [F,L]
+RewriteRule ^schema\.sql$ - [F,L]
+RewriteRule ^\.env - [F,L]
+RewriteRule ^Dockerfile$ - [F,L]
+RewriteRule ^docker-compose\.yml$ - [F,L]
+
+# Arahkan /mimin (tanpa trailing slash) agar langsung menyajikan mimin/index.html
+DirectorySlash On
+

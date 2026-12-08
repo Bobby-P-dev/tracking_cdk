@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lacak Progress CDK — Gemini 3 Bulan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="min-h-screen text-slate-700 antialiased selection:bg-brand-100 selection:text-brand-700">
+  <!-- Ambient Modern Background Layer -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- Soft Modern Top Bar -->
+  <header class="relative z-10 pt-8 pb-6 sm:pt-12 sm:pb-8">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <!-- Gemini Sparkle Logo (tanpa kotak) -->
+          <div class="relative flex h-11 w-11 shrink-0 items-center justify-center" aria-hidden="true">
+            <svg class="h-10 w-10 drop-shadow-[0_4px_12px_rgba(99,102,241,0.35)]" viewBox="0 0 28 28" fill="none">
+              <defs>
+                <linearGradient id="gemini-grad" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+              </defs>
+              <path d="M14 2C14.42 8.52 19.48 13.58 26 14C19.48 14.42 14.42 19.48 14 26C13.58 19.48 8.52 14.42 2 14C8.52 13.58 13.58 8.52 14 2Z" fill="url(#gemini-grad)" />
+              <path d="M23 3.5C23.16 5.25 24.5 6.59 26.25 6.75C24.5 6.91 23.16 8.25 23 10C22.84 8.25 21.5 6.91 19.75 6.75C21.5 6.59 22.84 5.25 23 3.5Z" fill="url(#gemini-grad)" opacity="0.85" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Lacak Progress Aktivasi</h1>
+            <p class="text-xs text-slate-500 sm:text-sm">Pantau status pengerjaan secara real-time berdasarkan nomor CDK</p>
+          </div>
+        </div>
+
+        <!-- Live Server Queue Pill -->
+        <div
+          id="live-queue-pill"
+          aria-live="polite"
+          title="Antrean server Gemini 3 Bulan secara live"
+          class="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/85 px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm backdrop-blur-md"
+        >
+          <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+            <span id="live-queue-ping" hidden class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+            <span id="live-queue-dot" class="relative inline-flex h-2 w-2 rounded-full bg-slate-300"></span>
+          </span>
+          <span id="live-queue-idle-text" class="text-slate-500">Menunggu antrean live…</span>
+          <span id="live-queue-counts" hidden class="inline-flex items-center gap-1.5 tabular-nums">
+            <strong id="live-queue-waiting" class="font-bold text-brand-600">-</strong>
+            <span class="text-slate-500">queued</span>
+            <span class="text-slate-300" aria-hidden="true">&middot;</span>
+            <strong id="live-queue-processing" class="font-bold text-emerald-600">-</strong>
+            <span class="text-slate-500">subscribing</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+    <!-- Search Card -->
+    <section aria-labelledby="search-heading" class="soft-card rounded-3xl border border-slate-200/75 p-5 sm:p-7">
+      <h2 id="search-heading" class="sr-only">Pencarian Nomor CDK</h2>
+      <search>
+        <form id="track-form" class="space-y-3" novalidate>
+          <div>
+            <label for="cdk-input" class="mb-2 block text-sm font-semibold text-slate-700">
+              Nomor CDK <span class="text-brand-500" aria-hidden="true">*</span>
+            </label>
+            <div class="flex flex-col gap-2.5 sm:flex-row">
+              <div class="relative flex-1">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400" aria-hidden="true">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                  </svg>
+                </span>
+                <input
+                  id="cdk-input"
+                  name="cdk"
+                  type="text"
+                  required
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  placeholder="Masukkan nomor CDK (contoh: G3M-XXXX-XXXX)"
+                  aria-describedby="cdk-hint cdk-error"
+                  class="min-h-[50px] w-full rounded-2xl border border-slate-200 bg-slate-50/75 pl-11 pr-10 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/12"
+                >
+                <button
+                  id="clear-cdk-btn"
+                  type="button"
+                  hidden
+                  aria-label="Hapus nomor CDK"
+                  class="absolute inset-y-0 right-2 my-auto flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-600"
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <button
+                id="submit-btn"
+                type="submit"
+                class="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span id="submit-spinner" hidden class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true"></span>
+                <span id="submit-label">Lacak Progress</span>
+              </button>
+            </div>
+            <p id="cdk-hint" class="mt-2 text-xs text-slate-400">
+              Masukkan kode CDK Anda untuk melihat antrean, progres pengerjaan, dan status akhir aktivasi.
+            </p>
+            <p id="cdk-error" role="alert" hidden class="mt-1.5 text-xs font-medium text-rose-600"></p>
+          </div>
+        </form>
+      </search>
+    </section>
+
+    <!-- Live Status Banner (Global API Errors / Rate Limit / Notices) -->
+    <div id="alert-box" role="alert" aria-live="polite" hidden class="mt-4 rounded-2xl border px-4 py-3 text-sm"></div>
+
+    <!-- Loading Skeleton -->
+    <section id="loading-section" hidden aria-label="Memuat data pelacakan" class="mt-5 space-y-4">
+      <div class="soft-card rounded-3xl border border-slate-200/75 p-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="space-y-2 flex-1">
+            <div class="h-4 w-32 animate-pulse rounded-lg bg-slate-200/80"></div>
+            <div class="h-6 w-52 animate-pulse rounded-lg bg-slate-200/80"></div>
+          </div>
+          <div class="h-8 w-28 animate-pulse rounded-full bg-slate-200/80"></div>
+        </div>
+        <div class="mt-6 grid grid-cols-4 gap-3">
+          <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
+          <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
+          <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
+          <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
+        </div>
+        <div class="mt-6 space-y-3">
+          <div class="h-14 animate-pulse rounded-2xl bg-slate-100"></div>
+          <div class="h-14 animate-pulse rounded-2xl bg-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Container -->
+    <section id="result-section" hidden aria-live="polite" class="mt-5 space-y-4">
+      <!-- CDK Summary Strip -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="soft-card rounded-2xl border border-slate-200/75 px-5 py-4">
+          <p class="text-xs font-medium text-slate-400">Kode CDK</p>
+          <p id="summary-cdk" class="mt-1 truncate font-mono text-sm font-semibold text-slate-800">-</p>
+        </div>
+        <div class="soft-card rounded-2xl border border-slate-200/75 px-5 py-4">
+          <p class="text-xs font-medium text-slate-400">Kuota CDK</p>
+          <p id="summary-quota" class="mt-1 text-sm font-semibold text-slate-800">-</p>
+        </div>
+      </div>
+
+      <!-- Multiple Tasks Picker (shown when CDK has > 1 task) -->
+      <div id="task-picker-card" hidden class="soft-card rounded-3xl border border-slate-200/75 p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Riwayat Task pada CDK Ini (<span id="task-count-badge">0</span>)
+          </h2>
+          <span class="text-xs text-slate-400">Pilih task untuk melihat detail</span>
+        </div>
+        <div id="task-picker-list" class="flex max-h-56 flex-col gap-2 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Empty State (Valid CDK, No Tasks Yet) -->
+      <div id="empty-task-card" hidden class="soft-card rounded-3xl border border-slate-200/75 p-9 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400" aria-hidden="true">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m6 4.125l2.25 2.25m0 0l2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+          </svg>
+        </div>
+        <h3 class="mt-3.5 text-base font-semibold text-slate-900">Belum Ada Pengerjaan</h3>
+        <p class="mt-1 text-sm text-slate-500">
+          CDK ini valid dan masih memiliki sisa kuota, namun belum pernah digunakan untuk submit aktivasi.
+        </p>
+      </div>
+
+      <!-- Main Tracking Card -->
+      <article id="tracking-card" hidden class="soft-card overflow-hidden rounded-3xl border border-slate-200/75">
+        <!-- Card Top Header -->
+        <div class="border-b border-slate-100 bg-slate-50/50 px-5 py-5 sm:px-7">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">No. Task</span>
+                <span id="detail-task-id" class="rounded-lg bg-slate-200/70 px-2 py-0.5 font-mono text-xs font-bold text-slate-700">#-</span>
+                <span id="detail-refund-badge" hidden class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-200/80">
+                  Kuota Dikembalikan
+                </span>
+              </div>
+              <p id="detail-email" class="mt-1.5 truncate text-base font-bold text-slate-900 sm:text-lg">-</p>
+            </div>
+            <div id="detail-status-badge" class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- Horizontal 4-Step Progress Bar -->
+        <div class="border-b border-slate-100 px-5 py-6 sm:px-7">
+          <ol id="stepper-list" class="grid grid-cols-4 gap-2" aria-label="Tahapan progres pengerjaan"></ol>
+        </div>
+
+        <!-- Queue Highlight Banner (Only when pending/running) -->
+        <div id="queue-banner" hidden class="mx-5 mt-5 rounded-2xl border border-brand-100 bg-brand-50/70 px-4 py-3.5 sm:mx-7">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60"></span>
+                <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-600"></span>
+              </span>
+              <p id="queue-banner-text" class="text-sm font-medium text-slate-800"></p>
+            </div>
+            <span id="auto-refresh-indicator" class="text-xs font-medium text-brand-700"></span>
+          </div>
+        </div>
+
+        <!-- Vertical Tracking Timeline -->
+        <div class="px-5 py-6 sm:px-7">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-800">Riwayat & Detail Status</h3>
+            <span id="last-updated-text" class="text-xs text-slate-400"></span>
+          </div>
+          <ol id="timeline-list" class="tracking-timeline space-y-5"></ol>
+
+          <!-- Optional Result Link -->
+          <div id="result-url-box" hidden class="mt-5 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4">
+            <p class="text-xs font-semibold text-emerald-800">Tautan Hasil Aktivasi</p>
+            <a id="result-url-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1.5 break-all text-sm font-medium text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-900">
+              <span id="result-url-text"></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/40 px-5 py-4 sm:px-7">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-500 select-none">
+            <input id="auto-refresh-toggle" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 accent-brand-600">
+            <span>Auto-refresh saat aktif (12 dtk)</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <button
+              id="copy-summary-btn"
+              type="button"
+              class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+              </svg>
+              <span id="copy-summary-label">Salin Status</span>
+            </button>
+            <button
+              id="refresh-live-btn"
+              type="button"
+              class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <svg id="refresh-live-icon" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>Refresh Live</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="mt-10 text-center text-xs text-slate-400">
+      Data diambil langsung dari API resmi menggunakan CDK yang Anda masukkan dan tidak disimpan di server mana pun.
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

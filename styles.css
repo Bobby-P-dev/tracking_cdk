@@ -1,0 +1,199 @@
+/* Soft modern elegance — custom styles complementing Tailwind CSS */
+
+:root {
+  color-scheme: light;
+}
+
+/* Pastikan atribut [hidden] selalu menang atas utility display Tailwind (flex, inline-flex, grid, dll.) */
+[hidden] {
+  display: none !important;
+}
+
+/* Elegant modern aurora + subtle architectural grid background */
+body {
+  position: relative;
+  overflow-x: hidden;
+  background-color: #eef2ff;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 12% -5%, rgba(99, 102, 241, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 50% at 88% 5%, rgba(56, 189, 248, 0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 65% 55% at 50% 105%, rgba(192, 132, 252, 0.18) 0%, transparent 62%),
+    linear-gradient(180deg, #f5f7ff 0%, #eef2fb 52%, #f4f1fb 100%);
+  background-attachment: fixed;
+}
+
+/* Subtle architectural grid overlay with soft radial fade */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.065) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 20%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 20%, #000 35%, transparent 100%);
+}
+
+/* Soft floating aurora orbs */
+.bg-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.bg-orb-1 {
+  width: 28rem;
+  height: 28rem;
+  top: -8rem;
+  left: -6rem;
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.55), rgba(129, 140, 248, 0));
+  animation: orb-float 16s ease-in-out infinite;
+}
+
+.bg-orb-2 {
+  width: 26rem;
+  height: 26rem;
+  top: 4rem;
+  right: -7rem;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.45), rgba(56, 189, 248, 0));
+  animation: orb-float 20s ease-in-out infinite reverse;
+}
+
+.bg-orb-3 {
+  width: 24rem;
+  height: 24rem;
+  bottom: -8rem;
+  left: 35%;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.42), rgba(192, 132, 252, 0));
+  animation: orb-float 18s ease-in-out infinite 2s;
+}
+
+@keyframes orb-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.06);
+  }
+}
+
+/* Focus visibility untuk navigasi keyboard */
+:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+/* Soft glassmorphism elevated card */
+.soft-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 1px 1px rgba(255, 255, 255, 0.9) inset,
+    0 4px 12px rgba(79, 70, 229, 0.04),
+    0 18px 40px -15px rgba(30, 41, 59, 0.09);
+}
+
+/* Vertical J&T-style timeline connector */
+.tracking-timeline {
+  position: relative;
+}
+
+.timeline-item {
+  position: relative;
+  padding-inline-start: 2.15rem;
+}
+
+.timeline-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0.625rem;
+  top: 1.5rem;
+  bottom: -1.5rem;
+  width: 2px;
+  background-color: #e2e8f0;
+  border-radius: 9999px;
+}
+
+.timeline-item.is-active:not(:last-child)::before {
+  background: linear-gradient(to bottom, #6366f1, #e2e8f0);
+}
+
+.timeline-item.is-done:not(:last-child)::before {
+  background: linear-gradient(to bottom, #10b981, #d1fae5);
+}
+
+.timeline-dot {
+  position: absolute;
+  inset-inline-start: 0.125rem;
+  top: 0.2rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Horizontal stepper connector line */
+.stepper-item {
+  position: relative;
+}
+
+.stepper-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  inset-inline-start: calc(50% + 1.25rem);
+  inset-inline-end: calc(-50% + 1.25rem);
+  height: 2px;
+  background-color: #e2e8f0;
+  border-radius: 9999px;
+  z-index: 0;
+}
+
+.stepper-item.step-completed:not(:last-child)::after {
+  background-color: #34d399;
+}
+
+.stepper-item.step-active:not(:last-child)::after {
+  background: linear-gradient(to right, #6366f1, #e2e8f0);
+}
+
+.stepper-item.step-failed:not(:last-child)::after {
+  background-color: #fda4af;
+}
+
+/* Soft pulse ring untuk status aktif */
+@keyframes soft-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.30);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(99, 102, 241, 0);
+  }
+}
+
+.dot-pulse-brand {
+  animation: soft-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-orb,
+  .dot-pulse-brand,
+  .animate-ping,
+  .animate-spin,
+  .animate-pulse {
+    animation: none !important;
+  }
+}

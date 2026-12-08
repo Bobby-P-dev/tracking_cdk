@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mimin — Monitoring Multi-CDK Gemini 3 Bulan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="min-h-screen text-slate-700 antialiased selection:bg-brand-100 selection:text-brand-700">
+  <!-- Ambient Modern Background Layer -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- Top Navigation & Live Queue -->
+  <header class="relative z-10 pt-7 pb-5 sm:pt-10 sm:pb-6">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="relative flex h-11 w-11 shrink-0 items-center justify-center" aria-hidden="true">
+            <svg class="h-10 w-10 drop-shadow-[0_4px_12px_rgba(99,102,241,0.35)]" viewBox="0 0 28 28" fill="none">
+              <defs>
+                <linearGradient id="gemini-grad-mimin" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+              </defs>
+              <path d="M14 2C14.42 8.52 19.48 13.58 26 14C19.48 14.42 14.42 19.48 14 26C13.58 19.48 8.52 14.42 2 14C8.52 13.58 13.58 8.52 14 2Z" fill="url(#gemini-grad-mimin)" />
+              <path d="M23 3.5C23.16 5.25 24.5 6.59 26.25 6.75C24.5 6.91 23.16 8.25 23 10C22.84 8.25 21.5 6.91 19.75 6.75C21.5 6.59 22.84 5.25 23 3.5Z" fill="url(#gemini-grad-mimin)" opacity="0.85" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Mimin Monitoring</h1>
+              <span class="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-bold text-brand-700">Multi-CDK</span>
+            </div>
+            <p class="text-xs text-slate-500 sm:text-sm">Pantau banyak task sekaligus — tersimpan otomatis di database</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Live Server Queue Pill -->
+          <div
+            id="live-queue-pill"
+            aria-live="polite"
+            title="Antrean server Gemini 3 Bulan secara live"
+            class="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/85 px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm backdrop-blur-md"
+          >
+            <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span id="live-queue-ping" hidden class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span id="live-queue-dot" class="relative inline-flex h-2 w-2 rounded-full bg-slate-300"></span>
+            </span>
+            <span id="live-queue-idle-text" class="text-slate-500">Memuat antrean…</span>
+            <span id="live-queue-counts" hidden class="inline-flex items-center gap-1.5 tabular-nums">
+              <strong id="live-queue-waiting" class="font-bold text-brand-600">-</strong>
+              <span class="text-slate-500">queued</span>
+              <span class="text-slate-300" aria-hidden="true">&middot;</span>
+              <strong id="live-queue-processing" class="font-bold text-emerald-600">-</strong>
+              <span class="text-slate-500">subscribing</span>
+            </span>
+          </div>
+
+          <a
+            href="../"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-brand-600"
+          >
+            <span>Halaman Lacak</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pb-16 sm:px-6 space-y-5">
+    <!-- Add CDK Form Card -->
+    <section aria-labelledby="add-cdk-heading" class="soft-card rounded-3xl border border-slate-200/75 p-5 sm:p-6">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="add-cdk-heading" class="text-sm font-bold text-slate-800">Tambah CDK ke Daftar Monitoring</h2>
+        <span class="text-xs text-slate-400">Bisa paste 1 atau banyak CDK sekaligus (1 baris = 1 CDK)</span>
+      </div>
+
+      <form id="add-cdk-form" class="grid grid-cols-1 gap-3 md:grid-cols-12" novalidate>
+        <div class="md:col-span-6">
+          <label for="cdk-textarea" class="sr-only">Nomor CDK</label>
+          <textarea
+            id="cdk-textarea"
+            name="cdk"
+            rows="2"
+            required
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Paste 1 atau beberapa nomor CDK (pisahkan per baris)..."
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50/75 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/12"
+          ></textarea>
+        </div>
+        <div class="md:col-span-4">
+          <label for="label-input" class="sr-only">Label atau Catatan (opsional)</label>
+          <input
+            id="label-input"
+            name="label"
+            type="text"
+            maxlength="80"
+            placeholder="Catatan / nama pembeli (opsional)"
+            class="min-h-[48px] w-full rounded-2xl border border-slate-200 bg-slate-50/75 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/12"
+          >
+        </div>
+        <div class="md:col-span-2 flex items-start">
+          <button
+            id="add-submit-btn"
+            type="submit"
+            class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span id="add-spinner" hidden class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true"></span>
+            <span id="add-btn-label">+ Tambah</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Notification Banner -->
+    <div id="mimin-alert" role="alert" aria-live="polite" hidden class="rounded-2xl border px-4 py-3 text-sm font-medium"></div>
+
+    <!-- Summary Stats Row -->
+    <section aria-label="Ringkasan Status" class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div class="soft-card rounded-2xl border border-slate-200/75 px-4 py-3.5">
+        <p class="text-xs font-medium text-slate-400">Total CDK</p>
+        <p id="stat-total" class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">0</p>
+      </div>
+      <div class="soft-card rounded-2xl border border-amber-200/60 px-4 py-3.5">
+        <p class="text-xs font-medium text-amber-600">Dalam Antrean</p>
+        <p id="stat-pending" class="mt-1 text-2xl font-bold text-amber-700 tabular-nums">0</p>
+      </div>
+      <div class="soft-card rounded-2xl border border-indigo-200/60 px-4 py-3.5">
+        <p class="text-xs font-medium text-indigo-600">Diproses</p>
+        <p id="stat-running" class="mt-1 text-2xl font-bold text-indigo-700 tabular-nums">0</p>
+      </div>
+      <div class="soft-card rounded-2xl border border-emerald-200/60 px-4 py-3.5">
+        <p class="text-xs font-medium text-emerald-600">Berhasil</p>
+        <p id="stat-success" class="mt-1 text-2xl font-bold text-emerald-700 tabular-nums">0</p>
+      </div>
+      <div class="soft-card col-span-2 rounded-2xl border border-rose-200/60 px-4 py-3.5 sm:col-span-1">
+        <p class="text-xs font-medium text-rose-600">Gagal / Batal</p>
+        <p id="stat-failed" class="mt-1 text-2xl font-bold text-rose-700 tabular-nums">0</p>
+      </div>
+    </section>
+
+    <!-- Toolbar: Filter, Search & Auto-Refresh -->
+    <section class="soft-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/75 px-4 py-3">
+      <div id="filter-group" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter status">
+        <button type="button" data-filter="all" class="filter-btn rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition">Semua</button>
+        <button type="button" data-filter="active" class="filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70">Aktif</button>
+        <button type="button" data-filter="success" class="filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70">Berhasil</button>
+        <button type="button" data-filter="failed" class="filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70">Gagal</button>
+        <button type="button" data-filter="empty" class="filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70">Belum Ada Task</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <input
+          id="search-filter-input"
+          type="search"
+          placeholder="Cari email / CDK / catatan..."
+          class="min-h-[36px] w-48 rounded-xl border border-slate-200 bg-slate-50/80 px-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none sm:w-56"
+        >
+        <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600 select-none">
+          <input id="auto-sync-toggle" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 accent-brand-600">
+          <span>Auto 12 dtk</span>
+        </label>
+        <button
+          id="sync-now-btn"
+          type="button"
+          class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+        >
+          <svg id="sync-icon" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Last Synced Meta -->
+    <div class="flex items-center justify-between px-1 text-xs text-slate-400">
+      <span id="sync-status-text">Memuat data monitoring...</span>
+      <span id="next-sync-text"></span>
+    </div>
+
+    <!-- Empty State -->
+    <section id="empty-state" hidden class="soft-card rounded-3xl border border-slate-200/75 p-12 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500" aria-hidden="true">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+      </div>
+      <h3 class="mt-3.5 text-base font-semibold text-slate-900">Belum Ada CDK yang Dipantau</h3>
+      <p class="mt-1 text-sm text-slate-500">Tambahkan 1 atau beberapa nomor CDK di atas. Daftar akan tetap tersimpan meski halaman di-refresh.</p>
+    </section>
+
+    <!-- Cards Grid (Card Berderet) -->
+    <section id="cards-grid" aria-live="polite" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></section>
+  </main>
+
+  <script type="module" src="./mimin.js"></script>
+</body>
+</html>
+
