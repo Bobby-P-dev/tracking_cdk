@@ -1,4 +1,4 @@
-const API_BASE = 'https://subcription.online/api/v1/gemini-3m';
+const API_BASE = 'https://bullshit.services/api/v1/gemini-3m';
 // Proxy server lokal agar antrean live langsung tampil saat halaman dibuka tanpa mengekspos CDK di JS.
 const PUBLIC_QUEUE_PROXY_URL = './queue.php';
 const REQUEST_TIMEOUT_MS = 15_000;

@@ -13,7 +13,7 @@ header('Cache-Control: public, max-age=10');
  * 1. Set environment variable G3M_QUEUE_CDK, ATAU
  * 2. Isi langsung konstanta FALLBACK_CDK di bawah ini dengan 1 CDK Gemini 3M Anda.
  */
-const API_QUEUE_URL = 'https://subcription.online/api/v1/gemini-3m/queue';
+const API_QUEUE_URL = 'https://bullshit.services/api/v1/gemini-3m/queue';
 const FALLBACK_CDK = ''; // Contoh: 'G3M-XXXX-XXXX-XXXX'
 const CACHE_TTL_SECONDS = 10;
 const CACHE_FILE = '/tmp/g3m_queue_cache.json';

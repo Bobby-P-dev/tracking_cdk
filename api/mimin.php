@@ -4,7 +4,7 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const API_BASE = 'https://subcription.online/api/v1/gemini-3m';
+const API_BASE = 'https://bullshit.services/api/v1/gemini-3m';
 const DATA_DIR = __DIR__ . '/../data';
 const DB_PATH = DATA_DIR . '/mimin.db';
 const SCHEMA_PATH = __DIR__ . '/../schema.sql';
