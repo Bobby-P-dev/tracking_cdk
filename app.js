@@ -123,6 +123,7 @@ const el = {
   stepperList: document.getElementById('stepper-list'),
   queueBanner: document.getElementById('queue-banner'),
   queueBannerText: document.getElementById('queue-banner-text'),
+  queueEtaText: document.getElementById('queue-eta-text'),
   autoRefreshIndicator: document.getElementById('auto-refresh-indicator'),
   lastUpdatedText: document.getElementById('last-updated-text'),
   timelineList: document.getElementById('timeline-list'),
@@ -293,14 +294,47 @@ function getQueuePosition(task) {
   return Number.isFinite(num) && num > 0 ? num : null;
 }
 
+function formatDurationMinutes(totalMinutes) {
+  const mins = Math.max(0, Math.round(Number(totalMinutes)));
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hours === 0) return `${remMins}m`;
+  if (remMins === 0) return `${hours}j`;
+  return `${hours}j ${remMins}m`;
+}
+
+function formatEtaRange(task) {
+  const minRaw = task?.eta_min_minutes;
+  const maxRaw = task?.eta_max_minutes;
+  const minVal = minRaw !== null && minRaw !== undefined && minRaw !== '' ? Number(minRaw) : null;
+  const maxVal = maxRaw !== null && maxRaw !== undefined && maxRaw !== '' ? Number(maxRaw) : null;
+
+  const hasMin = Number.isFinite(minVal) && minVal > 0;
+  const hasMax = Number.isFinite(maxVal) && maxVal > 0;
+
+  if (hasMin && hasMax) {
+    if (Math.round(minVal) === Math.round(maxVal)) {
+      return `~${formatDurationMinutes(minVal)}`;
+    }
+    return `~${formatDurationMinutes(minVal)} - ${formatDurationMinutes(maxVal)}`;
+  }
+  if (hasMin) return `~${formatDurationMinutes(minVal)}`;
+  if (hasMax) return `~${formatDurationMinutes(maxVal)}`;
+  return '';
+}
+
 function mergeTaskPreserveQueue(prev, next) {
   const merged = { ...prev, ...next };
-  // Jangan timpa queue_position yang sudah diketahui dengan null saat task masih pending
+  // Jangan timpa queue_position / ETA yang sudah diketahui dengan null saat task masih aktif
   if (merged.status === 'pending' && getQueuePosition(next) === null && getQueuePosition(prev) !== null) {
     merged.queue_position = prev.queue_position;
   }
   if (merged.status === 'pending' && !merged.queue_total && prev?.queue_total) {
     merged.queue_total = prev.queue_total;
+  }
+  if (isTaskActive(merged) && !formatEtaRange(next) && formatEtaRange(prev)) {
+    merged.eta_min_minutes = prev.eta_min_minutes;
+    merged.eta_max_minutes = prev.eta_max_minutes;
   }
   return merged;
 }
@@ -743,14 +777,24 @@ function renderTrackingCard() {
     if (task.status === 'running') {
       el.queueBannerText.textContent = 'Sedang diproses oleh perangkat aktivasi...';
     } else if (queuePos !== null) {
-      el.queueBannerText.textContent = `Antrean #${NUMBER_FORMAT.format(queuePos)} dari ${queueTotal} tugas menunggu`;
+      el.queueBannerText.textContent = `Posisi antrean #${NUMBER_FORMAT.format(queuePos)} / ${queueTotal}`;
     } else if (task.queue_total) {
       el.queueBannerText.textContent = `Dalam antrean (total ${queueTotal} antrean • nomor urut belum tersedia dari server)`;
     } else {
       el.queueBannerText.textContent = 'Dalam antrean, menunggu giliran perangkat...';
     }
+
+    const etaStr = formatEtaRange(task);
+    if (etaStr) {
+      el.queueEtaText.textContent = `⏱ Perkiraan ${etaStr}`;
+      el.queueEtaText.hidden = false;
+    } else {
+      el.queueEtaText.textContent = '';
+      el.queueEtaText.hidden = true;
+    }
   } else {
     el.queueBanner.hidden = true;
+    el.queueEtaText.hidden = true;
   }
 
   // Result URL (validasi hanya http/https agar aman dari javascript: URI)
@@ -901,7 +945,11 @@ async function copyStatusSummary() {
 
   const queuePos = getQueuePosition(task);
   if (task.status === 'pending' && queuePos !== null) {
-    lines.push(`Antrean: #${NUMBER_FORMAT.format(queuePos)} dari ${task.queue_total ?? '-'}`);
+    lines.push(`Antrean: #${NUMBER_FORMAT.format(queuePos)} / ${task.queue_total ?? '-'}`);
+  }
+  const etaStr = formatEtaRange(task);
+  if (isTaskActive(task) && etaStr) {
+    lines.push(`Perkiraan selesai: ${etaStr}`);
   }
   if (task.status === 'failed') {
     lines.push(`Keterangan: ${getFriendlyErrorMessage(task.error_code, task.message || task.status_text)}`);

@@ -146,6 +146,35 @@ function getQueuePos(task) {
   return Number.isFinite(num) && num > 0 ? num : null;
 }
 
+function formatDurationMinutes(totalMinutes) {
+  const mins = Math.max(0, Math.round(Number(totalMinutes)));
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hours === 0) return `${remMins}m`;
+  if (remMins === 0) return `${hours}j`;
+  return `${hours}j ${remMins}m`;
+}
+
+function formatEtaRange(task) {
+  const minRaw = task?.eta_min_minutes;
+  const maxRaw = task?.eta_max_minutes;
+  const minVal = minRaw !== null && minRaw !== undefined && minRaw !== '' ? Number(minRaw) : null;
+  const maxVal = maxRaw !== null && maxRaw !== undefined && maxRaw !== '' ? Number(maxRaw) : null;
+
+  const hasMin = Number.isFinite(minVal) && minVal > 0;
+  const hasMax = Number.isFinite(maxVal) && maxVal > 0;
+
+  if (hasMin && hasMax) {
+    if (Math.round(minVal) === Math.round(maxVal)) {
+      return `~${formatDurationMinutes(minVal)}`;
+    }
+    return `~${formatDurationMinutes(minVal)} - ${formatDurationMinutes(maxVal)}`;
+  }
+  if (hasMin) return `~${formatDurationMinutes(minVal)}`;
+  if (hasMax) return `~${formatDurationMinutes(maxVal)}`;
+  return '';
+}
+
 function isRefunded(task) {
   if (!task || task.status === 'success') return false;
   return task.refunded === true || task.refunded === 1 || task.refunded === 'true';
@@ -310,7 +339,7 @@ function buildCardNode(item) {
     const pos = getQueuePos(task);
     const tot = task?.queue_total ? NUMBER_FORMAT.format(Number(task.queue_total)) : '-';
     detailText.textContent = pos !== null
-      ? `Antrean #${NUMBER_FORMAT.format(pos)} dari ${tot} tugas menunggu.`
+      ? `Posisi antrean #${NUMBER_FORMAT.format(pos)} / ${tot}`
       : task?.queue_total
         ? `Dalam antrean (total ${tot} antrean di server).`
         : task?.status_text || 'Menunggu giliran perangkat.';
@@ -330,6 +359,14 @@ function buildCardNode(item) {
   }
 
   progressWrap.append(barBg, detailText);
+
+  const etaStr = (statusKey === 'pending' || statusKey === 'running') ? formatEtaRange(task) : '';
+  if (etaStr) {
+    const etaBadge = document.createElement('div');
+    etaBadge.className = 'inline-flex items-center gap-1.5 rounded-xl bg-amber-50/90 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200/70';
+    etaBadge.textContent = `⏱ Perkiraan ${etaStr}`;
+    progressWrap.append(etaBadge);
+  }
 
   // Footer actions
   const footer = document.createElement('div');
@@ -468,25 +505,21 @@ async function syncAll({ silent = false } = {}) {
       throw new Error(data.message || 'Gagal memuat daftar monitoring.');
     }
 
-    // Pertahankan queue_position lama jika respons sementara mengembalikan null pada task pending
+    // Pertahankan queue_position & ETA lama jika respons sementara mengembalikan null pada task aktif
     const prevById = new Map(state.items.map((it) => [it.id, it]));
     state.items = (data.items || []).map((incoming) => {
       const prev = prevById.get(incoming.id);
-      if (
-        prev?.task &&
-        incoming.task &&
-        incoming.task.status === 'pending' &&
-        getQueuePos(incoming.task) === null &&
-        getQueuePos(prev.task) !== null
-      ) {
-        return {
-          ...incoming,
-          task: {
-            ...incoming.task,
-            queue_position: prev.task.queue_position,
-            queue_total: incoming.task.queue_total || prev.task.queue_total,
-          },
-        };
+      if (prev?.task && incoming.task && (incoming.task.status === 'pending' || incoming.task.status === 'running')) {
+        const mergedTask = { ...incoming.task };
+        if (incoming.task.status === 'pending' && getQueuePos(incoming.task) === null && getQueuePos(prev.task) !== null) {
+          mergedTask.queue_position = prev.task.queue_position;
+          mergedTask.queue_total = incoming.task.queue_total || prev.task.queue_total;
+        }
+        if (!formatEtaRange(incoming.task) && formatEtaRange(prev.task)) {
+          mergedTask.eta_min_minutes = prev.task.eta_min_minutes;
+          mergedTask.eta_max_minutes = prev.task.eta_max_minutes;
+        }
+        return { ...incoming, task: mergedTask };
       }
       return incoming;
     });
